@@ -1,0 +1,5 @@
+Gender,N,Actual_Yes,Predicted_Yes,TP,FN,FP,Base_Rate,Selection_Rate,Recall (TPR),FPR,Precision,Accuracy,ROC_AUC
+Female,466,57,146,26,31,120,0.122,0.313,0.456,0.293,0.178,0.676,0.598
+Male,500,77,180,30,47,150,0.154,0.36,0.39,0.355,0.167,0.606,0.517
+Other,17,2,4,1,1,3,0.118,0.235,0.5,0.2,0.25,0.765,0.7
+Unknown,17,2,5,1,1,4,0.118,0.294,0.5,0.267,0.2,0.706,0.633

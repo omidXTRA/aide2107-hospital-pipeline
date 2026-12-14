@@ -1,0 +1,4 @@
+Model,Accuracy,Precision,Recall,F1-Score,ROC-AUC,Predicted_Yes
+Original curated data (Task 3 model),0.643,0.1731,0.4203,0.2452,0.5601,335
+Generalised data (k-anonymous),0.633,0.1719,0.4348,0.2464,0.574,349
+"Minimised data (no Age, no Gender)",0.636,0.1676,0.413,0.2385,0.5641,340

@@ -1,0 +1,6 @@
+Level,k (smallest group),Rows that are unique (group size 1),Rows in groups smaller than 5,Number of groups
+"0. Original (exact Age, Gender, Department)",1,494,1973,1412
+1. Age -> 4 age groups,1,17,70,125
+2. + Gender: Other and Unknown merged,1,6,35,102
+3. + Department: small departments merged,1,1,8,60
+4. + Age -> 3 age groups (final),6,0,0,45

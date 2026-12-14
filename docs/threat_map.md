@@ -1,0 +1,21 @@
+# Threat Map
+
+One privacy risk, one security risk and one counter-measure we actually apply, for each step of the pipeline.
+
+> The dataset is fully synthetic (see `datasheet.md`). The risks are written as if the same pipeline ran on real hospital data, because that is the situation the pipeline is a model of.
+
+| Pipeline step | Privacy risk | Security risk | What we do against it |
+|---|---|---|---|
+| **1. Extract** — load the Kaggle CSV, keep a copy in `data/raw/` | The raw file holds a direct identifier (`Patient_ID`), the exact `Visit_Date` and health data (`Disease`, `Severity`, ICU use) together in one public file. | The file could be changed after download, by mistake or on purpose (data poisoning), and nobody would notice. | We only use a synthetic, CC0-licensed dataset. We store a SHA-256 fingerprint of the raw file in `docs/task5_results/raw_sha256.txt`; the Task 5 notebook recomputes it and stops if it no longer matches. |
+| **2. Transform** — clean into `data/staging/` | Staging still contains `Patient_ID` and `Visit_Date`. With the visit date, 4,970 of 5,000 patients are unique, so rows can be linked to a person. | A cleaning bug can silently corrupt values (integrity), for example dropping rows or mislabelling the target. | Eight `assert` checks run in code (row count, unique IDs, valid target, value ranges, department spelling, parsed dates) and `docs/row_counts.csv` records rows removed and why. Staging is never used for training. |
+| **3. Load** — build `data/curated/` | Even without the ID, `Age` + `Gender` + `Department` single out 494 patients (*k* = 1). | A wrong or modified curated file could be used for training without anyone noticing. | `Patient_ID` and `Visit_Date` are dropped. A generalised table (`hospital_curated_kanon.csv`, *k* = 6) is produced, and two `assert` checks confirm *k* > 1 and that no rows were lost. |
+| **4. Train** — baseline and Random Forest | A tree model can memorise rare rows, so an attacker could test whether a specific patient was in the training data (membership inference). | Information leaking from the test set into training would make the reported scores untrustworthy. | The split happens before any preprocessing, and imputers/encoder sit inside a scikit-learn `Pipeline` fitted on the training set only. Each leaf needs at least 100 samples (`min_samples_leaf=100`), the seed is fixed, and no trained model file is published. |
+| **5. Explain** — permutation importance and SHAP | The three single-prediction explanations show the feature values of individual patients (age, disease, oxygen use). | Explanations show which features move the score, which helps someone craft inputs that fool the model. | Only three cases are shown, identified by test-set position, never by `Patient_ID`. The report states that explanations show association, not cause. |
+| **6. Publish** — GitHub repository and report | Notebook outputs (for example `df.head()`) put row-level records, including `Patient_ID`, on a public site. | Secrets or personal paths can end up in a public repository; changing library versions can change results. | No password or token is stored: Google Drive access is granted interactively in Colab. Library versions are printed at the end of the Task 5 notebook. Row-level outputs are acceptable only because the data is synthetic. |
+| **7. Use** — if the model were deployed | Scores could be reused for another purpose (for example insurance decisions) that patients never agreed to. | Staff could trust a model that is barely better than guessing (ROC-AUC 0.56) and miss real readmissions. | The model is not deployed. `model_card.md` states that it must not be used for clinical decisions and lists its measured weaknesses. |
+
+## Residual risks we do not solve
+
+- `data/raw/` and `data/staging/` still contain `Patient_ID` and `Visit_Date`. With real data these folders could not be public.
+- *k* = 6 holds only for `Age_Group` + `Gender` + `Department`. If an attacker also knows the visit month, *k* falls back to 1 (53 unique patients).
+- The fingerprint detects a change to the raw file after we downloaded it. It cannot tell us whether the file on Kaggle was correct in the first place.

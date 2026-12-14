@@ -1,0 +1,4 @@
+Model,Accuracy,Precision,Recall,F1-Score,ROC-AUC
+Baseline (Most Frequent),0.862,0.0,0.0,0.0,0.5
+Reference (Always Yes),0.138,0.138,1.0,0.2425,0.5
+Random Forest (Tuned),0.643,0.1731,0.4203,0.2452,0.5601

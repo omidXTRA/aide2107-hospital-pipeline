@@ -1,0 +1,3 @@
+Sensitive column,Selection-rate gap,Recall gap,ROC-AUC gap
+Gender,0.047,0.066,0.081
+Age_Group,0.062,0.1,0.082
